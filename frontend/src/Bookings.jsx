@@ -10,17 +10,18 @@ export default function Bookings({ user }) {
   const [bookings, setBookings] = useState(null);
   const [error, setError] = useState('');
 
-  const load = () => api('/bookings').then(setBookings, (failure) => setError(failure.message));
-  useEffect(() => { load(); }, []);
+  const showError = (failure) => setError(failure.message);
+  const load = () => api('/bookings').then(setBookings);
+  useEffect(() => { load().catch(showError); }, []);
 
   async function act(path, method, body) {
     setError('');
     try {
       await api(path, method, body);
     } catch (failure) {
-      setError(failure.message);
+      showError(failure);
     }
-    load();
+    await load().catch(showError);
   }
   const setStatus = (id, status) => act(`/bookings/${id}/status`, 'PATCH', { status });
   const pay = (id, simulate) => act(`/bookings/${id}/pay`, 'POST', { simulate });

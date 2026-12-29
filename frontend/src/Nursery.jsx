@@ -12,10 +12,11 @@ export default function Nursery({ user }) {
   const [isDone, setIsDone] = useState(false);
   const isParent = user?.role === 'parent';
 
-  const load = () => api(`/nurseries/${id}`).then(setNursery, (failure) => setError(failure.message));
-  useEffect(() => { load(); }, [id]);
+  const showError = (failure) => setError(failure.message);
+  const load = () => api(`/nurseries/${id}`).then(setNursery);
+  useEffect(() => { load().catch(showError); }, [id]);
   useEffect(() => {
-    if (isParent) api('/children').then(setChildren, (failure) => setError(failure.message));
+    if (isParent) api('/children').then(setChildren, showError);
   }, [isParent]);
 
   if (!nursery) return <p role="alert">{error || 'Chargement…'}</p>;
@@ -37,9 +38,9 @@ export default function Nursery({ user }) {
       setDay('');
       setIsDone(true);
     } catch (failure) {
-      setError(failure.message);
+      showError(failure);
     }
-    load();
+    await load().catch(showError);
   }
 
   return (
