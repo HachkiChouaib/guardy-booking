@@ -9,32 +9,29 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: postgres://guardy:guardy@localhost:5432/guardy_test
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      DATABASE_URL: postgres://guardy:${{ github.run_id }}@localhost:5432/guardy_test
     services:
       postgres:
         image: postgres:17-alpine
         env:
           POSTGRES_USER: guardy
-          POSTGRES_PASSWORD: guardy
+          POSTGRES_PASSWORD: ${{ github.run_id }}
           POSTGRES_DB: guardy_test
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U guardy" --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Backend - dépendances
-        run: npm ci
+        run: npm ci --ignore-scripts
         working-directory: backend
       - name: Backend - tests et couverture
         run: npm run test:coverage
         working-directory: backend
       - name: Frontend - dépendances
-        run: npm ci
+        run: npm ci --ignore-scripts
         working-directory: frontend
       - name: Frontend - tests et couverture
         run: npm run test:coverage
@@ -42,14 +39,6 @@ jobs:
       - name: Frontend - build
         run: npm run build
         working-directory: frontend
-      # Tourne seulement si le secret SONAR_TOKEN existe dans le dépôt.
-      - name: Analyse SonarQube Cloud
-        if: env.SONAR_TOKEN != ''
-        uses: SonarSource/sonarqube-scan-action@v6
-        with:
-          args: >
-            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
-            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
 
   docker:
     needs: tests
