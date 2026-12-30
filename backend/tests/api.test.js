@@ -115,6 +115,7 @@ test('une demande incorrecte est refusée', async () => {
   await book(parent, [child], nursery, addDays(today(), -1)).expect(400);
   await book(parent, [child], 999).expect(404);
   await book(parent, [await addChild(parent, 'Grand', '2010-01-01')]).expect(422);
+  assert.equal(await placesLeft(), 2);
 });
 
 test("GB-12 : accepter, puis refuser l'accès à une autre garderie", async () => {

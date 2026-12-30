@@ -6,19 +6,16 @@ export default function Search() {
   const [nurseries, setNurseries] = useState(null);
   const [error, setError] = useState('');
 
+  const showError = (failure) => setError(failure.message);
   async function load(query = '') {
     setError('');
-    try {
-      setNurseries(await api(`/nurseries${query}`));
-    } catch (failure) {
-      setError(failure.message);
-    }
+    setNurseries(await api(`/nurseries${query}`));
   }
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load().catch(showError); }, []);
 
   function submit(event) {
     event.preventDefault();
-    load(`?${new URLSearchParams(new FormData(event.currentTarget))}`);
+    load(`?${new URLSearchParams(new FormData(event.currentTarget))}`).catch(showError);
   }
 
   return (

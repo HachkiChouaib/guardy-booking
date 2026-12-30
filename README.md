@@ -2,6 +2,8 @@
 
 Application web pour réserver une garderie pour **un ou plusieurs enfants** en une seule demande.
 
+En ligne : https://guardy-booking.vercel.app (documentation de l'API : `/api/docs`).
+
 ## Lancer le projet
 
 Prérequis : Docker Desktop.
@@ -61,6 +63,7 @@ frontend/
   src/             pages React
 api/index.js       entrée de l'API sur Vercel
 .github/workflows/ci.yml   pipeline CI/CD
+.github/sonar.sh           analyse SonarQube du pipeline
 ```
 
 ## Choix techniques
@@ -88,6 +91,10 @@ npm run test:coverage
 Sous PowerShell : `$env:DATABASE_URL="postgres://guardy:guardy@localhost:5433/guardy_test"; npm run test:coverage`
 
 ## SonarQube
+
+À chaque Pull Request, le pipeline lance un SonarQube temporaire (`.github/sonar.sh`). Il échoue si le Quality Gate échoue, et le résumé affiche les indicateurs. SonarQube Cloud analyse aussi le dépôt : https://sonarcloud.io/project/overview?id=HachkiChouaib_guardy-booking
+
+Pour l'utiliser en local :
 
 ```bash
 docker compose --profile qualite up -d sonarqube

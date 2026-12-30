@@ -59,7 +59,7 @@ authRouter.post('/register', async (req, res) => {
   const email = String(req.body.email ?? '').trim().toLowerCase();
   const password = String(req.body.password ?? '');
   if (!name) throw new AppError(400, 'Le nom est obligatoire.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new AppError(400, "L'e-mail n'est pas valide.");
+  if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email)) throw new AppError(400, "L'e-mail n'est pas valide.");
   // bcrypt ignore ce qui dépasse 72 octets.
   if (password.length < 8 || Buffer.byteLength(password) > 72) {
     throw new AppError(400, 'Le mot de passe doit contenir entre 8 et 72 caractères.');
