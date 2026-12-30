@@ -21,7 +21,7 @@ export default function App() {
   async function logout() {
     await api('/auth/logout', 'POST');
     setUser(null);
-    navigate('/');
+    await navigate('/');
   }
 
   const only = (role, page) => (user?.role === role ? page : <Navigate to="/connexion" replace />);
