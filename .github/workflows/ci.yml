@@ -51,3 +51,10 @@ jobs:
         run: |
           docker build -t guardy-booking-api:${{ github.sha }} backend
           docker build -t guardy-booking-web:${{ github.sha }} frontend
+      - name: Démarrage avec Docker Compose
+        run: |
+          cp .env.example .env
+          docker compose up -d --build
+          curl -sf --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/api/nurseries | grep 'Les Petits Explorateurs'
+          curl -sf http://localhost:8080 | grep '<title>'
+          docker compose ps
