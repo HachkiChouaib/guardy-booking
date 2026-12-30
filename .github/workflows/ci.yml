@@ -39,6 +39,8 @@ jobs:
       - name: Frontend - build
         run: npm run build
         working-directory: frontend
+      - name: SonarQube - analyse et Quality Gate
+        run: bash .github/sonar.sh
 
   docker:
     needs: tests
