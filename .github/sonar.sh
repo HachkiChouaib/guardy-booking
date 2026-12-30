@@ -28,5 +28,8 @@ keys=alert_status,bugs,vulnerabilities,security_hotspots,code_smells,coverage,du
   echo '|---|---|'
   curl -sf -u "$token:" "$url/api/measures/component?component=guardy-booking&metricKeys=$keys" |
     jq -r '.component.measures[] | "| \(.metric) | \(.value) |"'
+  echo; echo 'Problèmes restants :'
+  curl -sf -u "$token:" "$url/api/issues/search?components=guardy-booking&resolved=false" |
+    jq -r '.issues[] | "- \(.component | sub("^guardy-booking:"; "")):\(.line) \(.message) (\(.rule))"'
 } | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 exit "$status"
